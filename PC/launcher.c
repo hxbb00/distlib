@@ -62,13 +62,13 @@ static wchar_t suffix[] = {
 
 #if !defined(_CONSOLE)
 
-typedef int (__stdcall *MSGBOXWAPIA)(IN HWND hWnd,
-        IN LPCSTR lpText, IN LPCSTR lpCaption,
-        IN UINT uType, IN WORD wLanguageId, IN DWORD dwMilliseconds);
+typedef int(__stdcall* MSGBOXWAPIA)(IN HWND hWnd,
+    IN LPCSTR lpText, IN LPCSTR lpCaption,
+    IN UINT uType, IN WORD wLanguageId, IN DWORD dwMilliseconds);
 
-typedef int (__stdcall *MSGBOXWAPIW)(IN HWND hWnd,
-        IN LPWSTR lpText, IN LPWSTR lpCaption,
-        IN UINT uType, IN WORD wLanguageId, IN DWORD dwMilliseconds);
+typedef int(__stdcall* MSGBOXWAPIW)(IN HWND hWnd,
+    IN LPWSTR lpText, IN LPWSTR lpCaption,
+    IN UINT uType, IN WORD wLanguageId, IN DWORD dwMilliseconds);
 
 #define MB_TIMEDOUT 32000
 
@@ -81,7 +81,7 @@ int MessageBoxTimeoutA(HWND hWnd, LPCSTR lpText,
     if (!MsgBoxTOA) {
         if (hUser)
             MsgBoxTOA = (MSGBOXWAPIA)GetProcAddress(hUser,
-                                      "MessageBoxTimeoutA");
+                "MessageBoxTimeoutA");
         else {
             /*
              * stuff happened, add code to handle it here
@@ -92,7 +92,7 @@ int MessageBoxTimeoutA(HWND hWnd, LPCSTR lpText,
 
     if (MsgBoxTOA)
         return MsgBoxTOA(hWnd, lpText, lpCaption, uType, wLanguageId,
-                         dwMilliseconds);
+            dwMilliseconds);
     if (hUser)
         FreeLibrary(hUser);
     return 0;
@@ -107,7 +107,7 @@ int MessageBoxTimeoutW(HWND hWnd, LPWSTR lpText,
     if (!MsgBoxTOW) {
         if (hUser)
             MsgBoxTOW = (MSGBOXWAPIW)GetProcAddress(hUser,
-                                      "MessageBoxTimeoutW");
+                "MessageBoxTimeoutW");
         else {
             /*
              * stuff happened, add code to handle it here
@@ -118,7 +118,7 @@ int MessageBoxTimeoutW(HWND hWnd, LPWSTR lpText,
 
     if (MsgBoxTOW)
         return MsgBoxTOW(hWnd, lpText, lpCaption, uType, wLanguageId,
-                         dwMilliseconds);
+            dwMilliseconds);
     if (hUser)
         FreeLibrary(hUser);
     return 0;
@@ -127,7 +127,7 @@ int MessageBoxTimeoutW(HWND hWnd, LPWSTR lpText,
 #endif
 
 static void
-wassert(BOOL condition, wchar_t * format, ... )
+wassert(BOOL condition, wchar_t* format, ...)
 {
     if (!condition) {
         va_list va;
@@ -140,15 +140,15 @@ wassert(BOOL condition, wchar_t * format, ... )
         fwprintf(stderr, L"Fatal error in launcher: %s\n", message);
 #else
         MessageBoxTimeoutW(NULL, message, L"Fatal Error in Launcher",
-                           MB_OK | MB_SETFOREGROUND | MB_ICONERROR,
-                           0, 3000);
+            MB_OK | MB_SETFOREGROUND | MB_ICONERROR,
+            0, 3000);
 #endif
         ExitProcess(1);
     }
 }
 
 static void
-assert(BOOL condition, char * format, ... )
+assert(BOOL condition, char* format, ...)
 {
     if (!condition) {
         va_list va;
@@ -161,8 +161,8 @@ assert(BOOL condition, char * format, ... )
         fprintf(stderr, "Fatal error in launcher: %s\n", message);
 #else
         MessageBoxTimeoutA(NULL, message, "Fatal Error in Launcher",
-                           MB_OK | MB_SETFOREGROUND | MB_ICONERROR,
-                           0, 3000);
+            MB_OK | MB_SETFOREGROUND | MB_ICONERROR,
+            0, 3000);
 #endif
         ExitProcess(1);
     }
@@ -186,18 +186,18 @@ typedef struct {
  * So we initialise it statically, but fill in the first byte later.
  */
 static char
-end_cdr_sig [4] = { 0x00, 0x4B, 0x05, 0x06 };
+end_cdr_sig[4] = { 0x00, 0x4B, 0x05, 0x06 };
 
-static char *
-find_pattern(char *buffer, size_t bufsize, char * pattern, size_t patsize)
+static char*
+find_pattern(char* buffer, size_t bufsize, char* pattern, size_t patsize)
 {
-    char * result = NULL;
-    char * p;
-    char * bp = buffer;
+    char* result = NULL;
+    char* p;
+    char* bp = buffer;
     size_t n;
 
     while ((n = bufsize - (bp - buffer) - patsize) >= 0) {
-        p = (char *) memchr(bp, pattern[0], n);
+        p = (char*)memchr(bp, pattern[0], n);
         if (p == NULL)
             break;
         if (memcmp(pattern, p, patsize) == 0) {
@@ -208,13 +208,13 @@ find_pattern(char *buffer, size_t bufsize, char * pattern, size_t patsize)
     return result;
 }
 
-static char *
-find_shebang(char * buffer, size_t bufsize)
+static char*
+find_shebang(char* buffer, size_t bufsize)
 {
-    FILE * fp = NULL;
+    FILE* fp = NULL;
     errno_t rc;
-    char * result = NULL;
-    char * p;
+    char* result = NULL;
+    char* p;
     size_t read;
     long pos;
     __int64 file_size;
@@ -225,14 +225,14 @@ find_shebang(char * buffer, size_t bufsize)
     assert(rc == 0, "Failed to open executable");
     fseek(fp, 0, SEEK_END);
     file_size = ftell(fp);
-    pos = (long) (file_size - bufsize);
+    pos = (long)(file_size - bufsize);
     if (pos < 0)
         pos = 0;
     fseek(fp, pos, SEEK_SET);
     read = fread(buffer, sizeof(char), bufsize, fp);
     p = find_pattern(buffer, read, end_cdr_sig, sizeof(end_cdr_sig));
     if (p != NULL) {
-        end_cdr = *((ENDCDR *) p);
+        end_cdr = *((ENDCDR*)p);
         end_cdr_offset = pos + (p - buffer);
     }
     else {
@@ -240,10 +240,10 @@ find_shebang(char * buffer, size_t bufsize)
          * Try a larger buffer. A comment can only be 64K long, so
          * go for the largest size.
          */
-        char * big_buffer = malloc(LARGE_BUFSIZE);
-        int n = (int) LARGE_BUFSIZE;
+        char* big_buffer = malloc(LARGE_BUFSIZE);
+        int n = (int)LARGE_BUFSIZE;
 
-        pos = (long) (file_size - n);
+        pos = (long)(file_size - n);
 
         if (pos < 0)
             pos = 0;
@@ -251,7 +251,7 @@ find_shebang(char * buffer, size_t bufsize)
         read = fread(big_buffer, sizeof(char), n, fp);
         p = find_pattern(big_buffer, read, end_cdr_sig, sizeof(end_cdr_sig));
         assert(p != NULL, "Unable to find an appended archive.");
-        end_cdr = *((ENDCDR *) p);
+        end_cdr = *((ENDCDR*)p);
         end_cdr_offset = pos + (p - big_buffer);
         free(big_buffer);
     }
@@ -270,8 +270,8 @@ find_shebang(char * buffer, size_t bufsize)
      * beginning, and fits into bufsize (which should be MAX_PATH).
      */
 
-    /* Check for case 1 - we are at the start of the shebang */
-    fseek(fp, (long) end_cdr_offset, SEEK_SET);
+     /* Check for case 1 - we are at the start of the shebang */
+    fseek(fp, (long)end_cdr_offset, SEEK_SET);
     read = fread(buffer, sizeof(char), bufsize, fp);
     assert(read > 0, "Unable to read from file");
     if (memcmp(buffer, "#!", 2) == 0) {
@@ -279,7 +279,7 @@ find_shebang(char * buffer, size_t bufsize)
     }
     else {
         /* We are not at the start, so check backward bufsize bytes */
-        pos = (long) (end_cdr_offset - bufsize);
+        pos = (long)(end_cdr_offset - bufsize);
         if (pos < 0)
             pos = 0;
         fseek(fp, pos, SEEK_SET);
@@ -307,12 +307,12 @@ find_shebang(char * buffer, size_t bufsize)
  */
 static wchar_t path_executable[MSGSIZE];
 
-static BOOL find_on_path(wchar_t * name)
+static BOOL find_on_path(wchar_t* name)
 {
-    wchar_t * pathext;
+    wchar_t* pathext;
     size_t    varsize;
-    wchar_t * context = NULL;
-    wchar_t * extension;
+    wchar_t* context = NULL;
+    wchar_t* extension;
     DWORD     len;
     errno_t   rc;
     BOOL found = FALSE;
@@ -346,8 +346,8 @@ static BOOL find_on_path(wchar_t * name)
  * Find an executable in the environment. For now, we just look in the path,
  * but potentially we could expand this to look in the registry, etc.
  */
-static wchar_t *
-find_environment_executable(wchar_t * line) {
+static wchar_t*
+find_environment_executable(wchar_t* line) {
     BOOL found = find_on_path(line);
 
     return found ? path_executable : NULL;
@@ -355,18 +355,18 @@ find_environment_executable(wchar_t * line) {
 
 #endif
 
-static wchar_t *
-skip_ws(wchar_t *p)
+static wchar_t*
+skip_ws(wchar_t* p)
 {
     while (*p && iswspace(*p))
         ++p;
     return p;
 }
 
-static wchar_t *
-skip_me(wchar_t * p)
+static wchar_t*
+skip_me(wchar_t* p)
 {
-    wchar_t * result;
+    wchar_t* result;
     wchar_t terminator;
 
     if (*p != L'\"')
@@ -383,13 +383,13 @@ skip_me(wchar_t * p)
     return result;
 }
 
-static char *
-find_terminator(char *buffer, size_t size)
+static char*
+find_terminator(char* buffer, size_t size)
 {
     char c;
-    char * result = NULL;
-    char * end = buffer + size;
-    char * p;
+    char* result = NULL;
+    char* end = buffer + size;
+    char* p;
 
     for (p = buffer; p < end; p++) {
         c = *p;
@@ -408,7 +408,7 @@ find_terminator(char *buffer, size_t size)
 #if defined(DUPLICATE_HANDLES)
 
 static BOOL
-safe_duplicate_handle(HANDLE in, HANDLE * pout)
+safe_duplicate_handle(HANDLE in, HANDLE* pout)
 {
     BOOL ok;
     HANDLE process = GetCurrentProcess();
@@ -416,7 +416,7 @@ safe_duplicate_handle(HANDLE in, HANDLE * pout)
     DWORD rc;
 #endif
 
-    *pout = NULL;
+    * pout = NULL;
     /*
      * See https://github.com/pypa/pip/issues/10444 - for the GUI launcher,
      * errors are returned by DuplicateHandle. There may be no good reason
@@ -424,7 +424,7 @@ safe_duplicate_handle(HANDLE in, HANDLE * pout)
      * attempt duplication but ignore errors in the GUI case.
      */
     ok = DuplicateHandle(process, in, process, pout, 0, TRUE,
-                         DUPLICATE_SAME_ACCESS);
+        DUPLICATE_SAME_ACCESS);
 #if defined(_CONSOLE)
     if (!ok) {
         rc = GetLastError();
@@ -450,9 +450,9 @@ static HANDLE job;
 static BOOL
 control_key_handler(DWORD type)
 {
-/*
- * See https://github.com/pypa/pip/issues/10444
- */
+    /*
+     * See https://github.com/pypa/pip/issues/10444
+     */
 #if defined(OLD_LOGIC)
     if ((type == CTRL_C_EVENT) || (type == CTRL_BREAK_EVENT)) {
         return TRUE;
@@ -470,10 +470,10 @@ control_key_handler(DWORD type)
          */
         if (job != NULL) {
             job_info.BasicLimitInformation.LimitFlags &=
-              ~JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+                ~JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
             SetInformationJobObject(
-              job, JobObjectExtendedLimitInformation,
-              &job_info, sizeof(job_info));
+                job, JobObjectExtendedLimitInformation,
+                &job_info, sizeof(job_info));
         }
     }
 #endif
@@ -510,7 +510,7 @@ clear_app_starting_state() {
      * system "STATIC" class.
      */
     hwnd = CreateWindowExW(0, L"STATIC", L"PyLauncher", 0, 0, 0, 0, 0,
-                           HWND_MESSAGE, NULL, NULL, NULL);
+        HWND_MESSAGE, NULL, NULL, NULL);
     /* Process all sent messages and signal input idle. */
     PeekMessageW(&msg, hwnd, 0, 0, 0);
     DestroyWindow(hwnd);
@@ -575,7 +575,7 @@ cleanup_fds(WORD cbReserved2, LPBYTE lpReserved2)
         return;
     }
 
-    first_handle = (UNALIGNED HANDLE *)(lpReserved2 + sizeof(int) + handle_count);
+    first_handle = (UNALIGNED HANDLE*)(lpReserved2 + sizeof(int) + handle_count);
 
     old_handler = _set_invalid_parameter_handler(&silent_invalid_parameter_handler);
     {
@@ -602,7 +602,7 @@ cleanup_fds(WORD cbReserved2, LPBYTE lpReserved2)
  * on error.
  */
 static HANDLE
-get_stream_handle(FILE * stream)
+get_stream_handle(FILE* stream)
 {
     _invalid_parameter_handler old_handler = NULL;
     int fd = -1;
@@ -762,12 +762,12 @@ post_spawn_cleanup(WORD cbReserved2, LPBYTE lpReserved2)
  * See https://github.com/pypa/pip/issues/10444#issuecomment-971921420
  */
 #define STARTF_UNDOC_MONITOR 0x400
-/*
- * See https://github.com/pypa/pip/issues/10444#issuecomment-973396812
- */
+ /*
+  * See https://github.com/pypa/pip/issues/10444#issuecomment-973396812
+  */
 
 static void
-run_child(wchar_t * cmdline)
+run_child(wchar_t* cmdline)
 {
     DWORD rc;
     BOOL ok;
@@ -776,18 +776,18 @@ run_child(wchar_t * cmdline)
     job = CreateJobObject(NULL, NULL);
     assert(job != NULL, "Job creation failed");
     ok = QueryInformationJobObject(job, JobObjectExtendedLimitInformation,
-                                  &job_info, sizeof(job_info), &rc);
+        &job_info, sizeof(job_info), &rc);
     assert(ok && (rc == sizeof(job_info)), "Job information querying failed");
     job_info.BasicLimitInformation.LimitFlags |= JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE |
-                                                 JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK;
+        JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK;
     ok = SetInformationJobObject(job, JobObjectExtendedLimitInformation, &job_info,
-                                 sizeof(job_info));
+        sizeof(job_info));
     assert(ok, "Job information setting failed");
     memset(&si, 0, sizeof(si));
     GetStartupInfoW(&si);
-/*
- * See https://github.com/pypa/pip/issues/10444#issuecomment-973396812
- */
+    /*
+     * See https://github.com/pypa/pip/issues/10444#issuecomment-973396812
+     */
     if ((si.dwFlags & (STARTF_USEHOTKEY | STARTF_UNDOC_MONITOR)) == 0) {
         HANDLE hIn = GetStdHandle(STD_INPUT_HANDLE);
         HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -828,7 +828,7 @@ run_child(wchar_t * cmdline)
         DWORD err = GetLastError();
         wchar_t emessage[MSGSIZE];
         FormatMessageW(FORMAT_MESSAGE_FROM_SYSTEM, NULL, err,
-                       MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), emessage, MSGSIZE, NULL);
+            MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), emessage, MSGSIZE, NULL);
         wassert(ok, L"Unable to create process using '%ls': %ls", cmdline, emessage);
     }
     // Assign the process to the job straight away. See https://github.com/pypa/distlib/issues/175
@@ -838,7 +838,7 @@ run_child(wchar_t * cmdline)
      * Control handler setting is now done after process creation because the handler needs access
      * to the child_process_info structure, which is populated by the CreateProcessW call above.
      */
-    ok = SetConsoleCtrlHandler((PHANDLER_ROUTINE) control_key_handler, TRUE);
+    ok = SetConsoleCtrlHandler((PHANDLER_ROUTINE)control_key_handler, TRUE);
     assert(ok, "control handler setting failed");
 #if !defined(_CONSOLE)
     clear_app_starting_state(&child_process_info);
@@ -850,9 +850,9 @@ run_child(wchar_t * cmdline)
     ExitProcess(rc);
 }
 
-static wchar_t *
-find_exe_extension(wchar_t * line) {
-    wchar_t * p;
+static wchar_t*
+find_exe_extension(wchar_t* line) {
+    wchar_t* p;
 
     while ((p = StrStrIW(line, L".exe")) != NULL) {
         wchar_t c = p[4];
@@ -864,15 +864,15 @@ find_exe_extension(wchar_t * line) {
     return p;
 }
 
-static wchar_t *
-find_executable_and_args(wchar_t * line, wchar_t ** argp)
+static wchar_t*
+find_executable_and_args(wchar_t* line, wchar_t** argp)
 {
-    wchar_t * p = find_exe_extension(line);
+    wchar_t* p = find_exe_extension(line);
 #if defined(USE_ENVIRONMENT)
-    wchar_t * q;
+    wchar_t* q;
     int n;
 #endif
-    wchar_t * result;
+    wchar_t* result;
 
 #if !defined(USE_ENVIRONMENT)
     assert(p != NULL, "Expected to find a command ending in '.exe' in shebang line: %ls", line);
@@ -921,32 +921,33 @@ find_executable_and_args(wchar_t * line, wchar_t ** argp)
     if (*p && iswspace(*p))
         *p++ = L'\0';
     /* Now we can skip the whitespace, having checked that it's there. */
-    while(*p && iswspace(*p))
+    while (*p && iswspace(*p))
         ++p;
     *argp = p;
     return result;
 }
 
 static int
-process(int argc, char * argv[])
+process(int argc, char* argv[])
 {
-    wchar_t * cmdline = skip_me(GetCommandLineW());
-    wchar_t * psp;
+    wchar_t* cmdline = skip_me(GetCommandLineW());
+    wchar_t* psp;
+
     size_t len = GetModuleFileNameW(NULL, script_path, MAX_PATH);
-    FILE *fp = NULL;
-    char buffer[MAX_PATH];
+    FILE* fp = NULL;
+    char buffer[MAX_PATH] = { 0 };
     wchar_t wbuffer[MAX_PATH];
 #if defined(SUPPORT_RELATIVE_PATH)
     wchar_t dbuffer[MAX_PATH];
     wchar_t pbuffer[MAX_PATH];
-    wchar_t * qp;
+    wchar_t* qp;
     int prefix_offset;
 #endif
-    char *cp;
-    wchar_t * wcp;
-    wchar_t * cmdp;
-    char * p;
-    wchar_t * wp;
+    char* cp;
+    wchar_t* wcp;
+    wchar_t* cmdp;
+    char* p;
+    wchar_t* wp;
     int n;
 #if !defined(APPENDED_ARCHIVE)
     errno_t rc;
@@ -959,6 +960,16 @@ process(int argc, char * argv[])
         len -= 2;
     }
     psp[len] = L'\0';
+
+    wchar_t parent_dir[MAX_PATH] = { 0 };
+    wcscpy_s(parent_dir, MAX_PATH, script_path);
+    PathRemoveFileSpecW(parent_dir);
+    PathRemoveFileSpecW(parent_dir);
+
+    wchar_t append_str[] = L".tmpl";
+    wcscat_s(script_path, MAX_PATH, append_str);
+
+    assert(_waccess(script_path, 0) == 0, "Failed to find \".exe.tmpl\" in executable name");
 
 #if !defined(APPENDED_ARCHIVE)
     /* Replace the .exe with -script.py(w) */
@@ -988,7 +999,7 @@ process(int argc, char * argv[])
     assert(cp != NULL, "Expected to find terminator in shebang line");
     *cp = '\0';
     // Decode as UTF-8
-    n = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, p, (int) (cp - p), wbuffer, MAX_PATH);
+    n = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, p, (int)(cp - p), wbuffer, MAX_PATH);
     assert(n != 0, "Expected to decode shebang line using UTF-8");
     wbuffer[n] = L'\0';
     wcp = wbuffer;
@@ -1027,11 +1038,14 @@ process(int argc, char * argv[])
         wcp = pbuffer;
     }
 #endif
-     /* 3 spaces + 4 quotes + NUL */
-    len = wcslen(wcp) + wcslen(wp) + 8 + wcslen(psp) + wcslen(cmdline);
-    cmdp = (wchar_t *) calloc(len, sizeof(wchar_t));
+
+    wcscat_s(parent_dir, MAX_PATH, L"\\python3.exe");
+
+    /* 3 spaces + 4 quotes + NUL */
+    len = wcslen(parent_dir) + wcslen(wp) + 8 + wcslen(psp) + wcslen(cmdline);
+    cmdp = (wchar_t*)calloc(len, sizeof(wchar_t));
     assert(cmdp != NULL, "Expected to be able to allocate command line memory");
-    _snwprintf_s(cmdp, len, len, L"\"%ls\" %ls \"%ls\" %ls", wcp, wp, psp, cmdline);
+    _snwprintf_s(cmdp, len, len, L"\"%ls\" %ls \"%ls\" %ls", parent_dir, wp, psp, cmdline);
     run_child(cmdp);  /* never actually returns */
     free(cmdp);
     return 0;
@@ -1047,7 +1061,7 @@ int main(int argc, char* argv[])
 #else
 
 int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
-                     LPSTR lpCmdLine, int nCmdShow)
+    LPSTR lpCmdLine, int nCmdShow)
 {
     return process(__argc, __argv);
 }

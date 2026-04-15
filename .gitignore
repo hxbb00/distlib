@@ -27,3 +27,7 @@ build
 .tox
 .idea
 _testdist-0.1
+.vs/
+Debug/
+Release/
+*.vcxproj.user
