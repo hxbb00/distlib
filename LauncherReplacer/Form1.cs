@@ -1,23 +1,18 @@
 using System;
-using System.CodeDom;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
 using System.IO;
-using System.Linq;
 using System.Reflection;
 using System.Security.Cryptography;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace LauncherReplacer
 {
     public partial class Form1 : Form
     {
-        private static byte[] EndCdrSignature = { 0x00, 0x4B, 0x05, 0x06 };
-        private readonly string EmbedExeName = nameof(LauncherReplacer) + ".t64.exe";
+        private static readonly byte[] SheBangSignature = new byte[] { 0x23, 0x21 };
+        private static readonly byte[] SheBangZipAppSignature = new byte[] { 0x70, 0x79, 0x74, 0x68, 0x6F, 0x6E, 0x33, 0x2E, 0x65, 0x78, 0x65, 0x0A, 0x50, 0x4B, 0x03, 0x04 };
+        private static readonly byte[] EndCdrSignature = { 0x00, 0x4B, 0x05, 0x06 };
+        private static readonly string EmbedExeName = nameof(LauncherReplacer) + ".t64.exe";
+
         public Form1()
         {
             InitializeComponent();
@@ -88,22 +83,37 @@ namespace LauncherReplacer
                 }
 
                 // 5. 读取目标文件
-                byte[] targetBytes = File.ReadAllBytes(targetExePath);
+                byte[] targetTmplBytes = File.ReadAllBytes(exeTmplPath);
 
                 // ==============================
                 // 🔍 验证是否包含签名
                 // ==============================
-                if (!ContainsSignature(targetBytes, EndCdrSignature))
+                int endCdr_index = ContainsSignature(targetTmplBytes, EndCdrSignature);
+                if (-1 == endCdr_index)
                 {
                     MessageBox.Show("文件验证失败：未找到有效签名！", "错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                int shebang_index = ContainsSignature(targetTmplBytes, SheBangZipAppSignature);
+                if (-1 == shebang_index)
+                {
+                    MessageBox.Show("文件验证失败：未找到SheBang标识！", "错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
 
                 // 4. 读取内嵌资源 a.exe
                 byte[] resourceBytes = GetEmbeddedResource(EmbedExeName);
 
+                int length = targetTmplBytes.Length - shebang_index;
+                byte[] finalTargetExe = new byte[resourceBytes.Length + 2 + length];
+                Array.Copy(resourceBytes, 0, finalTargetExe, 0, resourceBytes.Length);
+                Array.Copy(SheBangSignature, 0, finalTargetExe, resourceBytes.Length, 2);
+                Array.Copy(targetTmplBytes, shebang_index, finalTargetExe, resourceBytes.Length + 2, length);
+
+                byte[] targetBytes = File.ReadAllBytes(targetExePath);
                 // 6. 计算 Hash 对比
-                string hashResource = GetMd5Hash(resourceBytes);
+                string hashResource = GetMd5Hash(finalTargetExe);
                 string hashTarget = GetMd5Hash(targetBytes);
 
                 if (hashResource == hashTarget)
@@ -125,7 +135,7 @@ namespace LauncherReplacer
                 File.Copy(targetExePath, backupPath, true);
 
                 // 7. 执行替换
-                File.WriteAllBytes(targetExePath, resourceBytes);
+                File.WriteAllBytes(targetExePath, finalTargetExe);
 
                 MessageBox.Show(this, $"替换成功！原文件已备份至：\n{backupPath}", "完成", MessageBoxButtons.OK, MessageBoxIcon.None);
             }
@@ -138,28 +148,28 @@ namespace LauncherReplacer
         /// <summary>
         /// 检查字节数组中是否包含指定的签名
         /// </summary>
-        private bool ContainsSignature(byte[] data, byte[] signature)
+        private int ContainsSignature(byte[] data, byte[] signature)
         {
             if (data == null || signature == null || signature.Length == 0 || data.Length < signature.Length)
-                return false;
+                return -1;
 
             // 遍历所有可能的起始位置
             for (int i = 0; i <= data.Length - signature.Length; i++)
             {
-                bool match = true;
+                int match = i;
                 // 逐字节对比
                 for (int j = 0; j < signature.Length; j++)
                 {
                     if (data[i + j] != signature[j])
                     {
-                        match = false;
+                        match = -1;
                         break;
                     }
                 }
-                if (match)
-                    return true;
+                if (match >= 0)
+                    return match;
             }
-            return false;
+            return -1;
         }
 
 

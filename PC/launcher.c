@@ -966,10 +966,10 @@ process(int argc, char* argv[])
     PathRemoveFileSpecW(parent_dir);
     PathRemoveFileSpecW(parent_dir);
 
-    wchar_t append_str[] = L".tmpl";
-    wcscat_s(script_path, MAX_PATH, append_str);
+    //wchar_t append_str[] = L".tmpl";
+    //wcscat_s(script_path, MAX_PATH, append_str);
 
-    assert(_waccess(script_path, 0) == 0, "Failed to find \".exe.tmpl\" in executable name");
+    assert(_waccess(script_path, 0) == 0, "Failed to find \".exe\" in executable name");
 
 #if !defined(APPENDED_ARCHIVE)
     /* Replace the .exe with -script.py(w) */
