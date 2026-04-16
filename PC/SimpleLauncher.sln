@@ -7,6 +7,8 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "CLISimpleLauncher", "CLISim
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LauncherReplacer", "..\LauncherReplacer\LauncherReplacer.csproj", "{6F152857-80BB-4757-8B05-7F5CEEAC124C}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "CLISetuptoolsLauncher", "CLISetuptoolsLauncher.vcxproj", "{A0AB4387-243A-ABF7-881D-DE138DDE68BA}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -41,6 +43,18 @@ Global
 		{6F152857-80BB-4757-8B05-7F5CEEAC124C}.Release|Win32.Build.0 = Release|Any CPU
 		{6F152857-80BB-4757-8B05-7F5CEEAC124C}.Release|x64.ActiveCfg = Release|Any CPU
 		{6F152857-80BB-4757-8B05-7F5CEEAC124C}.Release|x64.Build.0 = Release|Any CPU
+		{A0AB4387-243A-ABF7-881D-DE138DDE68BA}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{A0AB4387-243A-ABF7-881D-DE138DDE68BA}.Debug|Any CPU.Build.0 = Debug|x64
+		{A0AB4387-243A-ABF7-881D-DE138DDE68BA}.Debug|Win32.ActiveCfg = Debug|Win32
+		{A0AB4387-243A-ABF7-881D-DE138DDE68BA}.Debug|Win32.Build.0 = Debug|Win32
+		{A0AB4387-243A-ABF7-881D-DE138DDE68BA}.Debug|x64.ActiveCfg = Debug|x64
+		{A0AB4387-243A-ABF7-881D-DE138DDE68BA}.Debug|x64.Build.0 = Debug|x64
+		{A0AB4387-243A-ABF7-881D-DE138DDE68BA}.Release|Any CPU.ActiveCfg = Release|x64
+		{A0AB4387-243A-ABF7-881D-DE138DDE68BA}.Release|Any CPU.Build.0 = Release|x64
+		{A0AB4387-243A-ABF7-881D-DE138DDE68BA}.Release|Win32.ActiveCfg = Release|Win32
+		{A0AB4387-243A-ABF7-881D-DE138DDE68BA}.Release|Win32.Build.0 = Release|Win32
+		{A0AB4387-243A-ABF7-881D-DE138DDE68BA}.Release|x64.ActiveCfg = Release|x64
+		{A0AB4387-243A-ABF7-881D-DE138DDE68BA}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

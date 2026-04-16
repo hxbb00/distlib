@@ -84,7 +84,8 @@
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="D:\_mywork\code\github\distlib\PC\dist\t64.exe" />
+    <EmbeddedResource Include="..\PC\dist\t64.exe" />
+    <EmbeddedResource Include="..\PC\dist\st64.exe" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
